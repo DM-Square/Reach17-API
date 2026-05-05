@@ -1,30 +1,20 @@
-// Service per gestire i corsi
+const BaseService = require("./BaseService");
 
-class CoursesService {
+class CoursesService extends BaseService {
   constructor(db) {
-    this.db = db;
-  }
-  async getCourses(filter = {}) {
-    return this.db.collection("courses").find(filter).toArray();
+    super(db, "courses");
   }
 
-  async createCourse(name, typeId) {
-    const result = await this.db
-      .collection("courses")
-      .insertOne({ name, typeId });
-    return { _id: result.insertedId, name, typeId };
+  get updateMessage() {
+    return "Corso aggiornato con successo.";
   }
 
-  async updateCourse(id, name, typeId) {
-    await this.db
-      .collection("courses")
-      .updateOne({ _id: id }, { $set: { name, typeId } });
-    return { message: "Corso aggiornato con successo." };
+  get deleteMessage() {
+    return "Corso eliminato con successo.";
   }
 
-  async deleteCourse(id) {
-    await this.db.collection("courses").deleteOne({ _id: id });
-    return { message: "Corso eliminato con successo." };
+  async getCoursesByIds(ids) {
+    return this.col().find({ _id: { $in: ids } }).toArray();
   }
 }
 

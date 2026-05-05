@@ -1,28 +1,36 @@
-// Service per gestire le università
+const BaseService = require("./BaseService");
 
-class UniversitiesService {
+class UniversitiesService extends BaseService {
   constructor(db) {
-    this.db = db;
-  }
-  async getUniversities(filter = {}) {
-    return this.db.collection("universities").find(filter).toArray();
-  }
-  async createUniversity(name, courseIds) {
-    const result = await this.db
-      .collection("universities")
-      .insertOne({ name, courseIds });
-    return { _id: result.insertedId, name, courseIds };
-  }
-  async updateUniversity(id, name, courseIds) {
-    await this.db
-      .collection("universities")
-      .updateOne({ _id: id }, { $set: { name, courseIds } });
-    return { message: "Università aggiornata con successo." };
+    super(db, "universities");
   }
 
-  async deleteUniversity(id) {
-    await this.db.collection("universities").deleteOne({ _id: id });
-    return { message: "Università eliminata con successo." };
+  get updateMessage() {
+    return "Università aggiornata con successo.";
+  }
+
+  get deleteMessage() {
+    return "Università eliminata con successo.";
+  }
+
+  async getById(id) {
+    return this.col().findOne({ _id: id });
+  }
+
+  async addCourse(universityId, courseId) {
+    await this.col().updateOne(
+      { _id: universityId },
+      { $addToSet: { courseIds: courseId } },
+    );
+    return { message: "Corso associato all'università con successo." };
+  }
+
+  async removeCourse(universityId, courseId) {
+    await this.col().updateOne(
+      { _id: universityId },
+      { $pull: { courseIds: courseId } },
+    );
+    return { message: "Corso rimosso dall'università con successo." };
   }
 }
 
